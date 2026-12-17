@@ -11,6 +11,8 @@ on:
     paths:
       - "apps/**"
       - ".github/scripts/prepare-matrices.py"
+      - ".github/workflows/release-on-merge.yaml"
+      - ".github/workflows/build-images.yaml"
       - ".github/scripts/templates/**"
       - "!apps/**/metadata.json"
       - "!apps/**/metadata.yaml"
