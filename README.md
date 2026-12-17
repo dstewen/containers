@@ -70,6 +70,7 @@ Container | Channel | Image | Latest Tags
 [actions-runner]() | stable | ghcr.io/dstewen/actions-runner |
 [sparkdash]() | stable | ghcr.io/dstewen/sparkdash |
 [sparkdash-exporter]() | stable | ghcr.io/dstewen/sparkdash-exporter |
+[tool-eval-bench]() | stable | ghcr.io/dstewen/tool-eval-bench |
 
 
 ## Contributing
