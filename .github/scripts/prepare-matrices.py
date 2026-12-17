@@ -146,16 +146,15 @@ def get_image_metadata(subdir, meta, forRelease=False, force=False, channels=Non
             # to the container (including `tail` used by dgoss to keep the
             # container alive).  We signal the workflow to override the
             # entrypoint via the `goss_entrypoint` field.
-            # Docker's --entrypoint expects a single executable string, not
-            # a JSON array, so we use /bin/sh with -c to run the keep-alive.
+            # Docker's --entrypoint takes a single executable path, not a
+            # full command.  We set the entrypoint to /bin/sh and pass the
+            # command via goss_args (dgoss appends args after the image).
             if (
                 platformToBuild["tests_enabled"] == "true"
                 and channel["tests"].get("type", "web") == "cli"
             ):
-                platformToBuild["goss_entrypoint"] = (
-                    '/bin/sh -c "exec tail -f /dev/null"'
-                )
-                platformToBuild["goss_args"] = ""
+                platformToBuild["goss_entrypoint"] = "/bin/sh"
+                platformToBuild["goss_args"] = '-c "exec tail -f /dev/null"'
             else:
                 platformToBuild["goss_entrypoint"] = ""
                 platformToBuild["goss_args"] = "tail -f /dev/null" if channel["tests"].get("type", "web") == "cli" else ""
