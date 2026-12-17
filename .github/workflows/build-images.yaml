@@ -223,7 +223,15 @@ jobs:
             else
                 image_name="${{ steps.prepare-build-outputs.outputs.image_name }}"
             fi
-            dgoss run ${image_name} ${{ matrix.image.goss_args }}
+            # CLI apps need an entrypoint override so dgoss can keep the
+            # container alive (ENTRYPOINT intercepts `tail` etc.).
+            # Docker requires --entrypoint before the image name; dgoss
+            # always appends args after it, so we pass it explicitly.
+            if [[ -n '${{ matrix.image.goss_entrypoint }}' ]]; then
+                dgoss run --entrypoint '${{ matrix.image.goss_entrypoint }}' ${image_name} ${{ matrix.image.goss_args }}
+            else
+                dgoss run ${image_name} ${{ matrix.image.goss_args }}
+            fi
 
         - name: Export Digest
           id: export-digest
