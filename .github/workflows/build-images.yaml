@@ -228,9 +228,9 @@ jobs:
             # Docker requires --entrypoint before the image name; dgoss
             # always appends args after it, so we pass it explicitly.
             if [[ -n '${{ matrix.image.goss_entrypoint }}' ]]; then
-                dgoss run --entrypoint '${{ matrix.image.goss_entrypoint }}' ${image_name} ${{ matrix.image.goss_args }}
+                dgoss run --entrypoint '${{ matrix.image.goss_entrypoint }}' ${image_name} '${{ matrix.image.goss_args }}'
             else
-                dgoss run ${image_name} ${{ matrix.image.goss_args }}
+                dgoss run ${image_name} '${{ matrix.image.goss_args }}'
             fi
 
         - name: Export Digest

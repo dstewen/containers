@@ -146,7 +146,9 @@ def get_image_metadata(subdir, meta, forRelease=False, force=False, channels=Non
             # to the container (including `tail` used by dgoss to keep the
             # container alive).  We signal the workflow to override the
             # entrypoint via the `goss_entrypoint` field.
-            # Use /bin/sleep infinity — no quoting issues, single arg.
+            # The Dockerfile installs coreutils which provides /bin/sleep.
+            # The workflow quotes goss_args so the single "infinity" arg
+            # is passed correctly: entrypoint=/bin/sleep, args=[infinity].
             if (
                 platformToBuild["tests_enabled"] == "true"
                 and channel["tests"].get("type", "web") == "cli"
