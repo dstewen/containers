@@ -10,6 +10,7 @@ on:
     branches: ["main"]
     paths:
       - "apps/**"
+      - ".github/scripts/prepare-matrices.py"
       - ".github/scripts/templates/**"
       - "!apps/**/metadata.json"
       - "!apps/**/metadata.yaml"
