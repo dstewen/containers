@@ -1,0 +1,5 @@
+# https://github.com/goss-org/goss/blob/master/docs/manual.md#file
+file:
+  /opt/venv/bin/tool-eval-bench:
+    exists: true
+    mode: "0755"
