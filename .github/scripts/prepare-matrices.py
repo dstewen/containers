@@ -140,7 +140,12 @@ def get_image_metadata(subdir, meta, forRelease=False, force=False, channels=Non
                 platformToBuild["context"] = subdir
                 platformToBuild["goss_config"] = os.path.join(subdir, "ci", "goss.yaml")
 
-            platformToBuild["goss_args"] = "tail -f /dev/null" if channel["tests"].get("type", "web") == "cli" else ""
+            if channel["tests"].get("type", "web") == "cli":
+                # Override the ENTRYPOINT so dgoss can keep the container running
+                # without a CLI binary intercepting `tail` as a subcommand.
+                platformToBuild["goss_args"] = "--entrypoint /bin/sh -- -c 'tail -f /dev/null'"
+            else:
+                platformToBuild["goss_args"] = ""
 
             platformToBuild["tests_enabled"] = "true" if (channel["tests"]["enabled"] and platform in TESTABLE_PLATFORMS) else "false"
 
