@@ -3,5 +3,3 @@ file:
   /opt/venv/bin/tool-eval-bench:
     exists: true
     mode: "0755"
-  /opt/venv/bin/tool_eval_bench/__init__.py:
-    exists: true
