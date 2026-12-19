@@ -8,6 +8,6 @@
     "dev": "node --watch server/index.js"
   },
   "dependencies": {
-    "ssh2": "^1.16.0"
+    "ssh2": "^2.0.0"
   }
 }
