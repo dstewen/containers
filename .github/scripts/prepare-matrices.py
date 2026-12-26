@@ -131,6 +131,8 @@ def get_image_metadata(subdir, meta, forRelease=False, force=False, channels=Non
             else:
                 platformToBuild["label_type"]="org.opencontainers.image"
 
+            platformToBuild["upstream_repo"] = meta.get("upstream_repo")
+
             if isfile(os.path.join(subdir, channel["name"], "Dockerfile")):
                 platformToBuild["dockerfile"] = os.path.join(subdir, channel["name"], "Dockerfile")
                 platformToBuild["context"] = os.path.join(subdir, channel["name"])
