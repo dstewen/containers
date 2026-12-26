@@ -2,6 +2,7 @@
 app: sparkdash
 base: false
 semantic_versioning: true
+upstream_repo: MiaAI-Lab/sparkDash
 channels:
   - name: stable
     platforms: ["linux/arm64"]

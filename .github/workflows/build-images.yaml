@@ -174,14 +174,34 @@ jobs:
           shell: bash
           run: |
             if [[ "${{ inputs.pushImages }}" == "true" ]]; then
-                image_name="ghcr.io/dstewen/containers/${{ matrix.image.name }}"
+                image_name="ghcr.io/dstewen/${{ matrix.image.name }}"
                 outputs="type=image,name=${image_name},push-by-digest=true,name-canonical=true,push=true"
             else
-                image_name="ghcr.io/dstewen/containers/${{ matrix.image.name }}:zztesting"
+                image_name="ghcr.io/dstewen/${{ matrix.image.name }}:zztesting"
                 outputs="type=docker,name=${image_name},push=false"
             fi
             echo "image_name=${image_name}" >> $GITHUB_OUTPUT
             echo "outputs=${outputs}" >> $GITHUB_OUTPUT
+
+        - name: Fetch Changelog
+          id: changelog
+          shell: bash
+          run: |
+            if [[ -n "${{ matrix.image.upstream_repo }}" ]]; then
+                TAG="${{ matrix.image.version }}"
+                if [[ ! "$TAG" =~ ^v ]]; then TAG="v$TAG"; fi
+                echo "Fetching release notes for $TAG from ${{ matrix.image.upstream_repo }}..."
+                CHANGELOG=$(curl -s "https://api.github.com/repos/${{ matrix.image.upstream_repo }}/releases/tags/$TAG" | jq -r '.body // "No release notes found."')
+                if [[ "$CHANGELOG" == "null" || "$CHANGELOG" == "" ]]; then
+                  echo "Release notes not found for $TAG, falling back to latest release."
+                  CHANGELOG=$(curl -s "https://api.github.com/repos/${{ matrix.image.upstream_repo }}/releases/latest" | jq -r '.body // "No release notes found."')
+                fi
+                echo "changelog<<EOF" >> $GITHUB_OUTPUT
+                echo "$CHANGELOG" >> $GITHUB_OUTPUT
+                echo "EOF" >> $GITHUB_OUTPUT
+            else
+                echo "changelog=No upstream repo specified" >> $GITHUB_OUTPUT
+            fi
 
         - name: Build Image
           uses: docker/build-push-action@v7
@@ -201,10 +221,11 @@ jobs:
             cache-to: type=gha,mode=max
             labels: |-
               org.opencontainers.image.title=${{ matrix.image.name }}
-              org.opencontainers.image.url=https://ghcr.io/dstewen/containers/${{ matrix.image.name }}
+              org.opencontainers.image.url=https://ghcr.io/dstewen/${{ matrix.image.name }}
               org.opencontainers.image.version=${{ matrix.image.version }}
               org.opencontainers.image.revision=${{ github.sha }}
               org.opencontainers.image.vendor=${{ env.LOWERCASE_REPO_OWNER }}
+              org.opencontainers.image.description=${{ steps.changelog.outputs.changelog }}
 
         - name: Run Goss Tests
           id: dgoss
@@ -314,14 +335,14 @@ jobs:
             TAGS: ${{ toJSON(matrix.image.tags) }}
           shell: bash
           run: |
-            docker buildx imagetools create $(jq -cr '. | map("-t ghcr.io/dstewen/containers/${{matrix.image.name}}:" + .) | join(" ")'  <<< "$TAGS") \
-                $(printf 'ghcr.io/dstewen/containers/${{ matrix.image.name }}@sha256:%s ' *)
+            docker buildx imagetools create $(jq -cr '. | map("-t ghcr.io/dstewen/${{matrix.image.name}}:" + .) | join(" ")'  <<< "$TAGS") \
+                $(printf 'ghcr.io/dstewen/${{ matrix.image.name }}@sha256:%s ' *)
 
         - name: Inspect image
           id: inspect
           shell: bash
           run: |
-            docker buildx imagetools inspect ghcr.io/dstewen/containers/${{ matrix.image.name }}:${{ matrix.image.tags[0] }}
+            docker buildx imagetools inspect ghcr.io/dstewen/${{ matrix.image.name }}:${{ matrix.image.tags[0] }}
 
         - name: Build successful
           id: build-success
